@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSCG - Tillman Market 4 Naples Operations Dashboard</title>
+    <title>LSCG - Tillman Market 4 Prior ITG Operations Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
@@ -546,7 +546,7 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>LSCG - Tillman Market 4 Naples Operations Dashboard</h1>
+                <h1>LSCG - Tillman Market 4 ITG Operations Dashboard</h1>
             </div>
             <div class="date" id="lastUpdated">Loading...</div>
         </div>
@@ -555,7 +555,7 @@
             <div class="left-column">
                 <div class="panel" style="display: flex; align-items: center; justify-content: center;" >
                     <div style="text-align: center; padding: 0px;">
-                        <img src="LSCG_Logo_White_transparentbackground.png" width="100%" ></img>
+                        <img src="logowhite.png" width="50%" ></img>
 			<div style="font-size: 20px; font-weight: bold;" id="currentDate"></div>
                         <div style="font-size: 20px; margin-top: 10px;" id="currentTime"></div>
                     </div>
@@ -678,7 +678,7 @@
         <div class="footer">
             <div class="footer-item">
                 <div class="footer-label">Construction Manager</div>
-                <div class="footer-value" style="font-size: 12px;">John C. Kraus</div>
+                <div class="footer-value" style="font-size: 12px;">Aldo Layedra</div>
             </div>
             <div class="footer-item">
                 <div class="footer-label">Target Date</div>
@@ -868,31 +868,31 @@
                 console.log('  All column names:', Object.keys(sample).join(', '));
             }
             
-            // Check Naples projects in completed sheets
-            var naplesSheet2 = sheet2Projects.filter(function(row) {
+            // Check Lee projects in completed sheets
+            var leeSheet2 = sheet2Projects.filter(function(row) {
                 var area = (row.AREA || '').toString().toLowerCase();
-                return area.indexOf('naples') !== -1;
+                return area.indexOf('lee') !== -1;
             });
             
-            var naplesSheet3 = sheet3Projects.filter(function(row) {
+            var leeSheet3 = sheet3Projects.filter(function(row) {
                 var area = (row.AREA || '').toString().toLowerCase();
-                return area.indexOf('naples') !== -1;
+                return area.indexOf('lee') !== -1;
             });
             
-            console.log('Naples projects in Pending Resto-COP Packages:', naplesSheet2.length);
-            console.log('Naples projects in Projects Pending Tillman QC:', naplesSheet3.length);
+            console.log('Lee projects in Pending Resto-COP Packages:', leeSheet2.length);
+            console.log('Lee projects in Projects Pending Tillman QC:', leeSheet3.length);
             
-            if (naplesSheet2.length > 0) {
-                var lkSample = naplesSheet2[0];
-                console.log('  Naples sample from sheet 2:');
+            if (leeSheet2.length > 0) {
+                var lkSample = leeSheet2[0];
+                console.log('  Lee sample from sheet 2:');
                 console.log('    NTP:', lkSample['NTP Number']);
                 console.log('    Construction Status:', lkSample['Construction Status']);
                 console.log('    Constuction Status:', lkSample['Constuction Status']);
             }
             
-            if (naplesSheet3.length > 0) {
-                var lkSample = naplesSheet3[0];
-                console.log('  Naples sample from sheet 3:');
+            if (leeSheet3.length > 0) {
+                var lkSample = leeSheet3[0];
+                console.log('  Lee sample from sheet 3:');
                 console.log('    NTP:', lkSample['NTP Number']);
                 console.log('    Construction Status:', lkSample['Construction Status']);
                 console.log('    Constuction Status:', lkSample['Constuction Status']);
@@ -901,14 +901,14 @@
             console.log('============================================');
             // ===== END NEW DEBUGGING SECTION =====
             
-            var naplesData = combinedData.filter(function(row) {
+            var leeData = combinedData.filter(function(row) {
                 var area = (row.AREA || '').toString().toLowerCase();
-                return area.indexOf('naples') !== -1;
+                return area.indexOf('lee') !== -1;
             });
             
-            console.log('Total Naples projects (all sheets):', naplesData.length);
+            console.log('Total Lee projects (all sheets):', leeData.length);
             
-            dashboardData.rawData = naplesData.length > 0 ? naplesData : combinedData;
+            dashboardData.rawData = leeData.length > 0 ? leeData : combinedData;
             dashboardData.sheetCounts = sheetCounts;
             dashboardData.metrics = computeMetrics(dashboardData.rawData);
             
