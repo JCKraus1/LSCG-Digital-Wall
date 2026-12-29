@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSCG - Tillman Market 1 St Petersburg Operations Dashboard</title>
+    <title>ITG - Tillman Market 1 St Petersburg Operations Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
@@ -546,7 +546,7 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>LSCG - Tillman Market 1 St Petersburg Operations Dashboard</h1>
+                <h1>ITG - Tillman Market 1 St Petersburg Operations Dashboard</h1>
             </div>
             <div class="date" id="lastUpdated">Loading...</div>
         </div>
@@ -788,7 +788,7 @@
                 throw new Error('XLSX not loaded');
             }
             
-            var workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            var workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
             console.log('Workbook sheets:', workbook.SheetNames.join(', '));
             
             console.log('=== ALL SHEET NAMES ===');
@@ -800,7 +800,7 @@
             // Define the three sheets we want to read
             var sheetNames = [
                 'Tillman UG Footage',
-                'Completed Projects Pending PW',
+                'Pending Resto-COP Packages',
                 'Projects Pending Tillman QC '
             ];
             
@@ -841,14 +841,14 @@
             console.log('=== SAMPLE PROJECTS FROM COMPLETED SHEETS ===');
             
             var sheet2Projects = combinedData.filter(function(row) {
-                return row._sourceSheet === 'Completed Projects Pending PW';
+                return row._sourceSheet === 'Pending Resto-COP Packages';
             });
             
             var sheet3Projects = combinedData.filter(function(row) {
                 return row._sourceSheet === 'Projects Pending Tillman QC ';
             });
             
-            console.log('Sheet: Completed Projects Pending PW - Total:', sheet2Projects.length);
+            console.log('Sheet: Pending Resto-COP Packages - Total:', sheet2Projects.length);
             if (sheet2Projects.length > 0) {
                 var sample = sheet2Projects[0];
                 console.log('  Sample NTP:', sample['NTP Number']);
@@ -881,7 +881,7 @@
                                area.indexOf('st pete') !== -1;
             });
             
-            console.log('St Petersburg projects in Completed Projects Pending PW:', stPeteSheet2.length);
+            console.log('St Petersburg projects in Pending Resto-COP Packages:', stPeteSheet2.length);
             console.log('St Petersburg projects in Projects Pending Tillman QC:', stPeteSheet3.length);
             
             if (stPeteSheet2.length > 0) {
@@ -965,14 +965,14 @@ function computeMetrics(data) {
         
         // Track which sheet this came from
         if (sourceSheet === 'Tillman UG Footage') debugCounters.sheet1++;
-        else if (sourceSheet === 'Completed Projects Pending PW') debugCounters.sheet2++;
+        else if (sourceSheet === 'Pending Resto-COP Packages') debugCounters.sheet2++;
         else if (sourceSheet === 'Projects Pending Tillman QC ') debugCounters.sheet3++;
         
         // Check BOTH possible column name spellings
         var status = (project['Construction Status'] || project['Constuction Status'] || '').toString().toLowerCase();
         
         // Debug output for projects from the two completed sheets
-        if (sourceSheet === 'Completed Projects Pending PW' || sourceSheet === 'Projects Pending Tillman QC ') {
+        if (sourceSheet === 'Pending Resto-COP Packages' || sourceSheet === 'Projects Pending Tillman QC ') {
             console.log('---');
             console.log('NTP:', project['NTP Number']);
             console.log('Sheet:', sourceSheet);
@@ -984,14 +984,14 @@ function computeMetrics(data) {
         }
         
         // Count as completed if from completed sheets OR status says completed
-        if (sourceSheet === 'Completed Projects Pending PW' || 
+        if (sourceSheet === 'Pending Resto-COP Packages' || 
             sourceSheet === 'Projects Pending Tillman QC ') {
             
             // Check if status actually says completed
             if (status.indexOf('complete') !== -1 && status.indexOf('not') === -1) {
                 metrics.completedCount++;
                 
-                if (sourceSheet === 'Completed Projects Pending PW') {
+                if (sourceSheet === 'Pending Resto-COP Packages') {
                     debugCounters.completedFromSheet2++;
                 } else if (sourceSheet === 'Projects Pending Tillman QC ') {
                     debugCounters.completedFromSheet3++;
@@ -1072,11 +1072,11 @@ function computeMetrics(data) {
     console.log('=== METRICS COMPUTATION COMPLETE ===');
     console.log('Projects by sheet:');
     console.log('  - Tillman UG Footage:', debugCounters.sheet1);
-    console.log('  - Completed Projects Pending PW:', debugCounters.sheet2);
+    console.log('  - Pending Resto-COP Packages:', debugCounters.sheet2);
     console.log('  - Projects Pending Tillman QC:', debugCounters.sheet3);
     console.log('Completed projects by sheet:');
     console.log('  - From Tillman UG Footage:', debugCounters.completedFromSheet1);
-    console.log('  - From Completed Projects Pending PW:', debugCounters.completedFromSheet2);
+    console.log('  - From Pending Resto-COP Packages:', debugCounters.completedFromSheet2);
     console.log('  - From Projects Pending Tillman QC:', debugCounters.completedFromSheet3);
     console.log('TOTAL COMPLETED COUNT:', metrics.completedCount);
     console.log('===================================');
@@ -1508,6 +1508,7 @@ if (notStartedHeight > 0) {
         // Behind schedule
         var percentString = (project['UG Percentage Complete'] || '0%').toString();
         var completion = parseFloat(percentString.replace('%', '')) || 0;
+        if (percentString.indexOf('%') === -1 && completion <= 1.0001) completion *= 100; // Excel stores 74% as 0.74
         var status = (project['Constuction Status'] || '').toString().toLowerCase();
         if (completion < 30 && status.indexOf('process') !== -1) {
             behindSchedule++;

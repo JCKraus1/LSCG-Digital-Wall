@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSCG - Tillman Market 3.1 Bradenton Operations Dashboard</title>
+    <title>ITG - Tillman Market 3.1 Bradenton Operations Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
@@ -546,7 +546,7 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>LSCG - Tillman Market 3.1 Bradenton Operations Dashboard</h1>
+                <h1>ITG - Tillman Market 3.1 Bradenton Operations Dashboard</h1>
             </div>
             <div class="date" id="lastUpdated">Loading...</div>
         </div>
@@ -788,7 +788,7 @@
                 throw new Error('XLSX not loaded');
             }
             
-            var workbook = XLSX.read(arrayBuffer, { type: 'array' });
+            var workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
             console.log('Workbook sheets:', workbook.SheetNames.join(', '));
             
             console.log('=== ALL SHEET NAMES ===');
@@ -1505,6 +1505,7 @@ if (notStartedHeight > 0) {
         // Behind schedule
         var percentString = (project['UG Percentage Complete'] || '0%').toString();
         var completion = parseFloat(percentString.replace('%', '')) || 0;
+        if (percentString.indexOf('%') === -1 && completion <= 1.0001) completion *= 100; // Excel stores 74% as 0.74
         var status = (project['Constuction Status'] || '').toString().toLowerCase();
         if (completion < 30 && status.indexOf('process') !== -1) {
             behindSchedule++;

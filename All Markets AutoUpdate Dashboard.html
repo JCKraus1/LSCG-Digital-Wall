@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LSCG - Tillman Market 1 St Petersburg Operations Dashboard</title>
+    <title>ITG - Tillman All Markets Operations Dashboard</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
     <style>
@@ -554,7 +554,7 @@
     <div class="container">
         <div class="header">
             <div>
-                <h1>LSCG - Tillman All Markets Operations Dashboard</h1>
+                <h1>ITG - Tillman All Markets Operations Dashboard</h1>
             </div>
             <div class="date" id="lastUpdated">Loading...</div>
         </div>
@@ -747,11 +747,11 @@
                 .then(function(arrayBuffer) {
                     if (typeof XLSX === 'undefined') throw new Error('XLSX not loaded');
                     
-                    var workbook = XLSX.read(arrayBuffer, { type: 'array' });
+                    var workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
                     
                     var sheetNames = [
                         'Tillman UG Footage',
-                        'Completed Projects Pending PW',
+                        'Pending Resto-COP Packages',
                         'Projects Pending Tillman QC '
                     ];
                     
@@ -762,7 +762,11 @@
                         var sheetName = sheetNames[i];
                         if (workbook.SheetNames.indexOf(sheetName) !== -1) {
                             var worksheet = workbook.Sheets[sheetName];
-                            var jsonData = XLSX.utils.sheet_to_json(worksheet);
+                            var jsonData = XLSX.utils.sheet_to_json(worksheet).filter(function(row) {
+                                // Skip the repeated market header rows and blank rows
+                                var id = (row['Market 1 NTP Number'] || row['NTP Number'] || '').toString().trim();
+                                return id && !/ntp number/i.test(id);
+                            });
                             jsonData.forEach(function(row) { row._sourceSheet = sheetName; });
                             if (i === 0) sheetCounts.sheet1 = jsonData.length;
                             else if (i === 1) sheetCounts.sheet2 = jsonData.length;
@@ -821,16 +825,16 @@
                 var sourceSheet = project._sourceSheet || '';
                 
                 if (sourceSheet === 'Tillman UG Footage') debugCounters.sheet1++;
-                else if (sourceSheet === 'Completed Projects Pending PW') debugCounters.sheet2++;
+                else if (sourceSheet === 'Pending Resto-COP Packages') debugCounters.sheet2++;
                 else if (sourceSheet === 'Projects Pending Tillman QC ') debugCounters.sheet3++;
                 
                 var status = (project['Construction Status'] || project['Constuction Status'] || '').toString().toLowerCase();
                 
                 // CHANGE 7: Fixed status counting — completed sheets count as complete regardless of status text
-                if (sourceSheet === 'Completed Projects Pending PW' ||
+                if (sourceSheet === 'Pending Resto-COP Packages' ||
                     sourceSheet === 'Projects Pending Tillman QC ') {
                     metrics.completedCount++;
-                    if (sourceSheet === 'Completed Projects Pending PW') debugCounters.completedFromSheet2++;
+                    if (sourceSheet === 'Pending Resto-COP Packages') debugCounters.completedFromSheet2++;
                     else debugCounters.completedFromSheet3++;
                 } else if (status.indexOf('complete') !== -1 && status.indexOf('not') === -1) {
                     metrics.completedCount++;
@@ -876,7 +880,7 @@
                 metrics.supervisorData[supervisor].footage += footage;
                 metrics.supervisorData[supervisor].cost += cost;
                 
-                var vendor = project['Vendor Assignment'] || 'Unknown';
+                var vendor = (project['Vendor Assignment'] || 'Unknown').toString().trim();
                 if (!metrics.vendorData[vendor]) metrics.vendorData[vendor] = 0;
                 metrics.vendorData[vendor]++;
 
@@ -1154,6 +1158,7 @@
                 if (!project['Locate Date'] || project['Locate Date'] === '') locatesNeeded++;
                 var percentString = (project['UG Percentage Complete'] || '0%').toString();
                 var completion = parseFloat(percentString.replace('%', '')) || 0;
+        if (percentString.indexOf('%') === -1 && completion <= 1.0001) completion *= 100; // Excel stores 74% as 0.74
                 var status = (project['Constuction Status'] || '').toString().toLowerCase();
                 if (completion < 30 && status.indexOf('process') !== -1) behindSchedule++;
                 var assignedDate = project['Date Assigned'] ? new Date(project['Date Assigned']) : null;
